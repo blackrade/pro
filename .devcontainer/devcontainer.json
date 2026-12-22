@@ -1,27 +1,20 @@
 {
-  "name": "Kali KDE Headless",
-  "build": {
-    "dockerfile": "Dockerfile"
-  },
+  "name": "kali-kde-root",
+  "build": { "dockerfile": "Dockerfile" },
   "features": {
-    "ghcr.io/devcontainers/features/sshd:1": {}
+    "ghcr.io/devcontainers/features/sshd:1": { "version": "latest" }
   },
   "containerUser": "root",
   "remoteUser": "root",
-  "overrideCommand": false,
-  "mounts": [
-    "source=kali-root-data,target=/root,type=volume"
-  ],
-  "forwardPorts": [2222, 6080, 5901],
+  "init": true,
+  "runArgs": ["--shm-size=1g"],
+  "forwardPorts": [6080, 5901, 3389, 2222],
   "portsAttributes": {
-    "2222": {
-      "label": "SSH"
-    },
-    "6080": {
-      "label": "KDE noVNC"
-    },
-    "5901": {
-      "label": "VNC"
-    }
-  }
+    "6080": { "label": "noVNC", "onAutoForward": "notify" },
+    "5901": { "label": "VNC" },
+    "3389": { "label": "RDP" },
+    "2222": { "label": "SSH" }
+  },
+  "postCreateCommand": "bash .devcontainer/post-install.sh",
+  "postStartCommand": "bash .devcontainer/start.sh"
 }
