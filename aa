@@ -1,0 +1,78 @@
+#!/bin/bash
+set -e
+
+mkdir -p .devcontainer
+
+# Dockerfile
+cat > .devcontainer/Dockerfile <<'EOF'
+FROM kalilinux/kali-rolling
+
+ENV DEBIAN_FRONTEND=noninteractive
+ENV HOME=/root
+
+USER root
+
+RUN apt-get update && apt-get install -y \
+    kali-desktop-kde \
+    zsh \
+    zsh-autosuggestions \
+    zsh-syntax-highlighting \
+    tigervnc-standalone-server \
+    tigervnc-common \
+    novnc \
+    websockify \
+    dbus-x11 \
+    supervisor \
+    sudo nodejs npm nano kali-linux-headless \
+    git curl wget nano tmux \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN chsh -s /usr/bin/zsh root && \
+    printf '%s\n' \
+    'source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh' \
+    'source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh' \
+    'PROMPT="%n@%m:%~# "' \
+    >> /root/.zshrc
+
+WORKDIR /workspace
+
+CMD ["/bin/bash"]
+EOF
+
+# Dev Container configuration
+cat > .devcontainer/devcontainer.json <<'EOF'
+{
+  "name": "Kali KDE Headless",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+  "containerUser": "root",
+  "remoteUser": "root",
+  "overrideCommand": false,
+  "mounts": [
+    "source=kali-root-data,target=/root,type=volume"
+  ],
+  "forwardPorts": [2222, 6080, 5901],
+  "portsAttributes": {
+    "2222": {
+      "label": "SSH"
+    },
+    "6080": {
+      "label": "KDE noVNC"
+    },
+    "5901": {
+      "label": "VNC"
+    }
+  }
+}
+EOF
+
+echo "[+] Kali Dev Container files created."
+echo "[+] Root persistence configured."
+echo "[+] KDE, Zsh, SSH and noVNC configured."
+echo "[+] Run: code ."
+echo "[+] Then: Dev Containers: Rebuild and Reopen in Container"

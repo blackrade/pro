@@ -1,0 +1,27 @@
+{
+  "name": "Kali KDE Headless",
+  "build": {
+    "dockerfile": "Dockerfile"
+  },
+  "features": {
+    "ghcr.io/devcontainers/features/sshd:1": {}
+  },
+  "containerUser": "root",
+  "remoteUser": "root",
+  "overrideCommand": false,
+  "mounts": [
+    "source=kali-root-data,target=/root,type=volume"
+  ],
+  "forwardPorts": [2222, 6080, 5901],
+  "portsAttributes": {
+    "2222": {
+      "label": "SSH"
+    },
+    "6080": {
+      "label": "KDE noVNC"
+    },
+    "5901": {
+      "label": "VNC"
+    }
+  }
+}
